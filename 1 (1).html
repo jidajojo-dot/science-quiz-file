@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고1 통합과학 - 화학 결합 골든벨 퀴즈쇼</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard Font -->
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: radial-gradient(circle at top center, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Quiz Show Glow Effects */
+        .gold-text {
+            background: linear-gradient(135deg, #fef08a 0%, #facc15 45%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.25);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.99);
+        }
+
+        /* Animations */
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-enter {
+            animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pulseDanger {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+            50% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+        }
+        .timer-danger {
+            animation: pulseDanger 1s infinite;
+            border-color: #ef4444 !important;
+            color: #fca5a5 !important;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(250, 204, 21, 0.4); border-radius: 99px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="glass-panel sticky top-0 z-30 border-b border-white/10 px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="confirmReturnTitle()">
+            <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 p-2 rounded-xl shadow-lg shadow-amber-500/20">
+                <i data-lucide="bell-ring" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-black tracking-tight flex items-center gap-2">
+                    <span class="gold-text">화학 결합 골든벨</span>
+                    <span class="hidden sm:inline text-xs font-bold bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full border border-indigo-400/30">고1 통합과학</span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Center Progress (Visible during quiz) -->
+        <div id="header-progress" class="hidden items-center gap-3">
+            <span id="q-counter" class="text-sm sm:text-base font-extrabold text-amber-300 bg-amber-500/15 px-3.5 py-1 rounded-full border border-amber-400/30">Q 1 / 10</span>
+            <div class="hidden md:block w-36 h-2.5 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-yellow-300 transition-all duration-500" style="width: 10%;"></div>
+            </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2">
+            <button id="sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-white/10 transition-colors" title="효과음 켜기/끄기">
+                <i id="sound-icon" data-lucide="volume-2" class="w-5 h-5 text-amber-400"></i>
+            </button>
+            <button onclick="toggleFullscreen()" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-white/10 transition-colors hidden sm:flex" title="전체화면 전환 (TV 모드)">
+                <i data-lucide="maximize" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 flex flex-col max-w-[1480px] w-full mx-auto p-4 sm:p-6">
+
+        <!-- 1. INTRO / START SCREEN -->
+        <section id="screen-start" class="flex-1 flex flex-col items-center justify-center text-center py-8 animate-enter">
+            <div class="inline-flex items-center gap-2 bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-4 py-1.5 rounded-full text-sm font-bold mb-6">
+                <i data-lucide="flask-conical" class="w-4 h-4 text-amber-300"></i>
+                고등학교 1학년 통합과학 · 물질과 규칙성
+            </div>
+
+            <h2 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight mb-4 leading-tight">
+                도전! <span class="gold-text">화학 결합</span><br>골든벨 퀴즈쇼
+            </h2>
+            <p class="text-slate-300 text-base sm:text-xl max-w-2xl mb-10 font-medium leading-relaxed">
+                옥텟 규칙부터 이온 결합, 공유 결합의 성질까지!<br>
+                모둠별로 힘을 모아 10개의 핵심 문제를 풀고 골든벨을 울려보세요.
+            </p>
+
+            <!-- Setup Card -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-md w-full mb-8">
+                <div class="flex items-center justify-between mb-5">
+                    <span class="text-sm font-bold text-slate-300 flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
+                        참여 모둠 수
+                    </span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="changeTeamCount(-1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-bold text-lg">-</button>
+                        <span id="setup-team-count" class="text-2xl font-black text-amber-300 w-8">4</span>
+                        <button onclick="changeTeamCount(1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 font-bold text-lg">+</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-slate-300 flex items-center gap-2">
+                        <i data-lucide="timer" class="w-4 h-4 text-amber-400"></i>
+                        문항당 제한 시간
+                    </span>
+                    <select id="setup-time" class="bg-slate-800 border border-white/10 text-amber-300 font-bold rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-amber-400">
+                        <option value="20">20초</option>
+                        <option value="30" selected>30초</option>
+                        <option value="45">45초</option>
+                        <option value="60">60초</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="group relative bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-xl sm:text-2xl px-12 py-5 rounded-2xl shadow-2xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all flex items-center gap-3">
+                <i data-lucide="play" class="w-6 h-6 fill-current"></i>
+                퀴즈쇼 시작하기!
+            </button>
+        </section>
+
+        <!-- 2. QUIZ SCREEN -->
+        <section id="screen-quiz" class="hidden flex-1 flex flex-col lg:flex-row gap-5 animate-enter">
+            
+            <!-- Left: Question & Options -->
+            <div class="flex-1 flex flex-col gap-5">
+                
+                <!-- Question Card -->
+                <div class="glass-panel rounded-3xl p-6 sm:p-8 flex flex-col relative overflow-hidden">
+                    <!-- Top Row: Difficulty / Category & Timer -->
+                    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                        <div class="flex items-center gap-2">
+                            <span id="q-category" class="bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold">옥텟 규칙</span>
+                            <span id="q-points" class="bg-amber-500/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">배점 10점</span>
+                        </div>
+
+                        <!-- Timer Controls -->
+                        <div id="timer-box" class="flex items-center gap-3 bg-slate-900/90 border-2 border-slate-700 px-4 py-1.5 rounded-2xl transition-all">
+                            <i data-lucide="timer" class="w-5 h-5 text-amber-400"></i>
+                            <span id="timer-display" class="text-2xl font-black tabular-nums tracking-wider text-white">30</span>
+                            <span class="text-xs font-bold text-slate-400">초</span>
+                            <div class="flex items-center gap-1 ml-1 pl-2 border-l border-white/10">
+                                <button onclick="toggleTimerPause()" id="timer-pause-btn" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300" title="일시정지/재개">
+                                    <i data-lucide="pause" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="resetTimer()" class="p-1.5 hover:bg-slate-800 rounded-lg text-slate-300" title="타이머 초기화">
+                                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h2 id="q-text" class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-snug text-white mb-2 break-keep">
+                        문제가 여기에 표시됩니다.
+                    </h2>
+                    <p id="q-sub" class="text-slate-300 text-base sm:text-lg font-medium mb-4 hidden"></p>
+
+                    <!-- Options Grid -->
+                    <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mt-4">
+                        <!-- Options rendered by JS -->
+                    </div>
+
+                    <!-- Explanation Banner (Shown after answer reveal) -->
+                    <div id="explanation-box" class="hidden mt-6 p-5 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 animate-enter">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-emerald-500 text-slate-950 p-1.5 rounded-lg shrink-0 mt-0.5">
+                                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-emerald-300 font-black text-base mb-1">정답 해설</p>
+                                <p id="explanation-text" class="text-emerald-50 text-sm sm:text-base leading-relaxed font-medium"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Action Bar -->
+                    <div class="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <button onclick="prevQuestion()" id="btn-prev" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm sm:text-base flex items-center gap-2 transition-all disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            이전 문제
+                        </button>
+
+                        <div class="flex items-center gap-3">
+                            <button onclick="revealAnswer()" id="btn-reveal" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 flex items-center gap-2 transition-all">
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                                정답 확인하기
+                            </button>
+                            <button onclick="nextQuestion()" id="btn-next" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 hover:brightness-110 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all">
+                                <span>다음 문제</span>
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Live Team Scoreboard -->
+            <aside class="w-full lg:w-80 xl:w-96 shrink-0 flex flex-col gap-4">
+                <div class="glass-panel rounded-3xl p-5 flex flex-col h-full">
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
+                            <h3 class="text-lg font-extrabold text-white">실시간 모둠 점수판</h3>
+                        </div>
+                        <button onclick="resetScores()" class="text-xs font-bold text-slate-400 hover:text-amber-300 transition-colors">초기화</button>
+                    </div>
+
+                    <p class="text-xs text-slate-400 mb-3">정답을 맞힌 모둠의 점수 버튼을 눌러주세요!</p>
+
+                    <div id="scoreboard-list" class="flex flex-col gap-3 flex-1 overflow-y-auto pr-1">
+                        <!-- Team cards injected by JS -->
+                    </div>
+                </div>
+            </aside>
+        </section>
+
+        <!-- 3. FINAL RESULT / WINNER SCREEN -->
+        <section id="screen-result" class="hidden flex-1 flex flex-col items-center justify-center text-center py-8 animate-enter">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-400/20 border-2 border-amber-400 text-amber-300 mb-5 shadow-2xl shadow-amber-500/20">
+                <i data-lucide="crown" class="w-12 h-12"></i>
+            </div>
+
+            <p class="text-amber-300 font-extrabold text-lg sm:text-xl mb-2 tracking-wide">🎉 골든벨 최종 결과 발표 🎉</p>
+            <h2 id="winner-banner" class="text-4xl sm:text-6xl font-black text-white mb-8 leading-tight">
+                1모둠 우승!
+            </h2>
+
+            <!-- Final Rankings -->
+            <div id="final-rankings" class="glass-panel rounded-3xl p-6 sm:p-8 max-w-2xl w-full grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10 text-left">
+                <!-- Ranked teams injected here -->
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <button onclick="restartQuiz()" class="bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black text-lg px-8 py-4 rounded-2xl shadow-xl shadow-amber-500/25 hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                    <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                    처음부터 다시 하기
+                </button>
+                <button onclick="backToQuizFromResult()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-lg px-8 py-4 rounded-2xl border border-white/10 transition-all">
+                    점수판/문제 다시 보기
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-amber-400/40 text-amber-200 px-6 py-3 rounded-2xl shadow-2xl font-bold text-sm transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        메시지
+    </div>
+
+    <script>
+        // --- 10 High School Integrated Science Questions (Chemical Bonding) ---
+        const QUESTIONS = [
+            {
+                category: "옥텟 규칙",
+                points: 10,
+                text: "비활성 기체처럼 가장 바깥 전자 껍질에 8개의 전자(헬륨은 2개)를 채워 안정해지려는 규칙을 무엇이라고 하나요?",
+                options: ["옥텟 규칙", "질량 보존 법칙", "일정 성분비 법칙", "기체 반응 법칙"],
+                answer: 0,
+                explanation: "원소들이 화학 결합을 형성할 때 비활성 기체와 같은 안정한 전자 배치(가장 바깥 전자 껍질에 전자 8개, He은 2개)를 이루려는 경향을 '옥텟 규칙'이라고 합니다."
+            },
+            {
+                category: "이온 결합",
+                points: 10,
+                text: "다음 중 전자를 잃어 양이온이 되기 쉬운 금속 원소와 전자를 얻어 음이온이 되기 쉬운 비금속 원소가 결합한 물질은?",
+                options: ["물(H₂O)", "염화 나트륨(NaCl)", "메테인(CH₄)", "이산화 탄소(CO₂)"],
+                answer: 1,
+                explanation: "염화 나트륨(NaCl)은 금속 원소인 나트륨(Na)과 비금속 원소인 염소(Cl)가 정전기적 인력으로 결합한 대표적인 이온 결합 물질입니다."
+            },
+            {
+                category: "공유 결합",
+                points: 10,
+                text: "비금속 원소들 사이에서 원자가 전자를 서로 내놓아 전자쌍을 공유함으로써 형성되는 화학 결합은?",
+                options: ["이온 결합", "금속 결합", "공유 결합", "수소 결합"],
+                answer: 2,
+                explanation: "비금속 원소와 비금속 원소 사이에서 전자쌍을 공유하며 안정한 전자 배치를 이루는 결합을 '공유 결합'이라고 합니다."
+            },
+            {
+                category: "이온의 형성",
+                points: 10,
+                text: "마그네슘(Mg, 원자번호 12)이 옥텟 규칙을 만족하여 안정한 이온이 될 때, 어떤 변화가 일어나는가요?",
+                options: ["전자 2개를 잃고 Mg²⁺이 된다", "전자 2개를 얻어 Mg²⁻이 된다", "전자 1개를 잃고 Mg⁺이 된다", "전자 1개를 얻어 Mg⁻이 된다"],
+                answer: 0,
+                explanation: "마그네슘(Mg)의 전자 배치는 2, 8, 2입니다. 가장 바깥 껍질의 전자 2개를 잃고 네온(Ne)과 같은 전자 배치(2, 8)를 이루며 2가 양이온(Mg²⁺)이 됩니다."
+            },
+            {
+                category: "공유 전자쌍",
+                points: 10,
+                text: "질소 기체(N₂) 분자 1개에는 두 질소 원자 사이에 몇 중 결합이 형성되어 있나요?",
+                options: ["단일 결합 (1중)", "2중 결합", "3중 결합", "4중 결합"],
+                answer: 2,
+                explanation: "질소(N)는 원자가 전자가 5개이므로 옥텟 규칙을 만족하려면 전자 3개가 더 필요합니다. 따라서 두 질소 원자는 전자쌍 3개를 공유하는 '3중 결합(N≡N)'을 형성합니다."
+            },
+            {
+                category: "이온 결합 물질의 성질",
+                points: 20,
+                text: "염화 나트륨(NaCl)과 같은 이온 결합 물질의 전기 전도성에 대한 설명으로 옳은 것은?",
+                options: [
+                    "고체 상태와 수용액 상태 모두에서 전류가 흐른다",
+                    "고체 상태에서는 전류가 흐르지 않지만, 수용액 상태에서는 전류가 흐른다",
+                    "고체 상태에서는 전류가 흐르지만, 수용액 상태에서는 전류가 흐르지 않는다",
+                    "고체 상태와 수용액 상태 모두에서 전류가 흐르지 않는다"
+                ],
+                answer: 1,
+                explanation: "고체 상태의 이온 결합 물질은 이온들이 강하게 결합해 자유롭게 이동할 수 없으므로 전류가 흐르지 않습니다. 하지만 물에 녹아 수용액이 되거나 액체로 녹이면 이온이 자유롭게 이동해 전류가 흐릅니다."
+            },
+            {
+                category: "공유 결합 물질의 성질",
+                points: 20,
+                text: "설탕(C₁₂H₂₂O₁₁)이나 포도당(C₆H₁₂O₆)과 같은 공유 결합 물질의 일반적인 성질로 옳지 않은 것은?",
+                options: [
+                    "주로 비금속 원소로 이루어져 있다",
+                    "이온 결합 물질에 비해 녹는점과 끓는점이 대체로 낮다",
+                    "물에 녹여도 이온으로 나누어지지 않아 전류가 흐르지 않는다",
+                    "실온에서 대부분 단단한 고체 결정으로 존재하며 잘 부스러진다"
+                ],
+                answer: 3,
+                explanation: "실온에서 대부분 단단한 고체 결정으로 존재하고 외부 충격을 가하면 쉽게 쪼개지거나 부스러지는 성질은 '이온 결합 물질'의 대표적인 특징입니다."
+            },
+            {
+                category: "화학식 완성하기",
+                points: 20,
+                text: "칼슘 이온(Ca²⁺)과 염화 이온(Cl⁻)이 결합하여 생성되는 염화 칼슘의 올바른 화학식은?",
+                options: ["CaCl", "Ca₂Cl", "CaCl₂", "Ca₂Cl₃"],
+                answer: 2,
+                explanation: "이온 결합 물질은 전체 전하의 합이 0(전기적 중성)이 되어야 합니다. Ca²⁺ 1개(+2)와 Cl⁻ 2개(-2)가 결합하므로 화학식은 'CaCl₂'입니다."
+            },
+            {
+                category: "생활 속 화학 결합",
+                points: 20,
+                text: "다음 중 화학 결합의 종류가 나머지 셋과 다른 하나는?",
+                options: ["염화 칼슘 (제설제)", "탄산 수소 나트륨 (베이킹 소다)", "산화 마그네슘 (제산제)", "메테인 (도시가스의 주성분)"],
+                answer: 3,
+                explanation: "염화 칼슘(CaCl₂), 탄산 수소 나트륨(NaHCO₃), 산화 마그네슘(MgO)은 모두 이온 결합 물질입니다. 반면 메테인(CH₄)은 탄소와 수소로 이루어진 공유 결합 물질입니다."
+            },
+            {
+                category: "원자의 전자 배치",
+                points: 20,
+                text: "원자번호 8번인 산소(O) 원자가 수소(H) 원자 2개와 공유 결합하여 물(H₂O) 분자를 만들 때, 산소 원자에 존재하는 '공유 전자쌍'과 '비공유 전자쌍'의 개수는?",
+                options: [
+                    "공유 2쌍, 비공유 2쌍",
+                    "공유 2쌍, 비공유 1쌍",
+                    "공유 1쌍, 비공유 3쌍",
+                    "공유 4쌍, 비공유 0쌍"
+                ],
+                answer: 0,
+                explanation: "산소(O)의 원자가 전자 6개 중 2개는 수소 원자 2개와 각각 전자쌍을 이루는 데 쓰여 '공유 전자쌍 2쌍'이 되고, 나머지 전자 4개는 결합에 참여하지 않아 '비공유 전자쌍 2쌍'으로 남습니다."
+            }
+        ];
+
+        // --- App State ---
+        let currentIndex = 0;
+        let teamCount = 4;
+        let teams = [];
+        let defaultTime = 30;
+        let timeLeft = 30;
+        let timerInterval = null;
+        let isTimerPaused = false;
+        let isRevealed = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        const TEAM_COLORS = [
+            { badge: 'bg-indigo-500', border: 'border-indigo-400/40', bg: 'bg-indigo-950/40' },
+            { badge: 'bg-rose-500', border: 'border-rose-400/40', bg: 'bg-rose-950/40' },
+            { badge: 'bg-emerald-500', border: 'border-emerald-400/40', bg: 'bg-emerald-950/40' },
+            { badge: 'bg-amber-500', border: 'border-amber-400/40', bg: 'bg-amber-950/40' },
+            { badge: 'bg-sky-500', border: 'border-sky-400/40', bg: 'bg-sky-950/40' },
+            { badge: 'bg-purple-500', border: 'border-purple-400/40', bg: 'bg-purple-950/40' }
+        ];
+
+        // --- Initialization ---
+        window.onload = function() {
+            lucide.createIcons();
+        };
+
+        // --- Sound System (Web Audio API) ---
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, duration = 0.15, type = 'sine', volume = 0.12) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playCorrectSound() {
+            playTone(523.25, 0.12, 'triangle', 0.15);
+            setTimeout(() => playTone(659.25, 0.12, 'triangle', 0.15), 90);
+            setTimeout(() => playTone(783.99, 0.35, 'triangle', 0.18), 180);
+        }
+
+        function playBellSound() {
+            playTone(880, 0.6, 'sine', 0.15);
+            setTimeout(() => playTone(1174.66, 0.8, 'sine', 0.12), 120);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.classList.add('text-amber-400');
+                showToast('효과음이 켜졌습니다.');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.classList.remove('text-amber-400');
+                showToast('효과음이 꺼졌습니다.');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2200);
+        }
+
+        // --- Setup Controls ---
+        function changeTeamCount(delta) {
+            teamCount = Math.max(2, Math.min(6, teamCount + delta));
+            document.getElementById('setup-team-count').textContent = teamCount;
+        }
+
+        function startQuiz() {
+            initAudio();
+            defaultTime = parseInt(document.getElementById('setup-time').value, 10) || 30;
+            teams = Array.from({ length: teamCount }, (_, i) => ({
+                id: i,
+                name: `${i + 1}모둠`,
+                score: 0
+            }));
+            currentIndex = 0;
+
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('header-progress').classList.remove('hidden');
+            document.getElementById('header-progress').classList.add('flex');
+
+            renderScoreboard();
+            loadQuestion(currentIndex);
+            playBellSound();
+        }
+
+        function confirmReturnTitle() {
+            if (document.getElementById('screen-start').classList.contains('hidden')) {
+                clearInterval(timerInterval);
+                document.getElementById('screen-quiz').classList.add('hidden');
+                document.getElementById('screen-result').classList.add('hidden');
+                document.getElementById('header-progress').classList.add('hidden');
+                document.getElementById('screen-start').classList.remove('hidden');
+            }
+        }
+
+        // --- Question Rendering ---
+        function loadQuestion(idx) {
+            const q = QUESTIONS[idx];
+            isRevealed = false;
+
+            // Progress
+            document.getElementById('q-counter').textContent = `Q ${idx + 1} / ${QUESTIONS.length}`;
+            document.getElementById('progress-bar').style.width = `${((idx + 1) / QUESTIONS.length) * 100}%`;
+
+            // Meta
+            document.getElementById('q-category').textContent = q.category;
+            document.getElementById('q-points').textContent = `배점 ${q.points}점`;
+            document.getElementById('q-text').textContent = q.text;
+
+            // Hide Explanation
+            document.getElementById('explanation-box').classList.add('hidden');
+            document.getElementById('explanation-text').textContent = q.explanation;
+
+            // Buttons state
+            document.getElementById('btn-prev').disabled = idx === 0;
+            document.getElementById('btn-reveal').classList.remove('hidden');
+            const nextBtnSpan = document.querySelector('#btn-next span');
+            nextBtnSpan.textContent = idx === QUESTIONS.length - 1 ? '최종 결과 보기' : '다음 문제';
+
+            // Options
+            const labels = ['①', '②', '③', '④'];
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = q.options.map((opt, oIdx) => `
+                <button id="opt-${oIdx}" onclick="selectOption(${oIdx})" 
+                    class="option-btn text-left p-4 sm:p-5 rounded-2xl bg-slate-800/80 border-2 border-slate-700 hover:border-amber-400/60 flex items-start gap-3.5 group">
+                    <span class="text-xl sm:text-2xl font-black text-amber-400 shrink-0 leading-none mt-0.5">${labels[oIdx]}</span>
+                    <span class="text-base sm:text-xl font-bold text-slate-100 leading-snug break-keep">${opt}</span>
+                </button>
+            `).join('');
+
+            resetTimer();
+        }
+
+        function selectOption(oIdx) {
+            if (isRevealed) return;
+            const q = QUESTIONS[currentIndex];
+            const btn = document.getElementById(`opt-${oIdx}`);
+
+            // Visual click feedback before full reveal
+            if (oIdx === q.answer) {
+                revealAnswer();
+                showToast('정답입니다! 해당 모둠에 점수를 부여하세요.');
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-950/60');
+                playTone(220, 0.25, 'sawtooth', 0.1);
+                showToast('아쉽습니다! 다시 생각해보세요.');
+            }
+        }
+
+        function revealAnswer() {
+            if (isRevealed) return;
+            isRevealed = true;
+            clearInterval(timerInterval);
+            playCorrectSound();
+
+            const q = QUESTIONS[currentIndex];
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.classList.remove('bg-slate-800/80', 'border-slate-700', 'border-rose-500', 'bg-rose-950/60');
+                    btn.classList.add('bg-emerald-600/30', 'border-emerald-400', 'ring-2', 'ring-emerald-400/50', 'scale-[1.02]');
+                } else {
+                    btn.classList.add('opacity-45');
+                }
+            });
+
+            document.getElementById('explanation-box').classList.remove('hidden');
+            document.getElementById('btn-reveal').classList.add('hidden');
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadQuestion(currentIndex);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < QUESTIONS.length - 1) {
+                currentIndex++;
+                loadQuestion(currentIndex);
+            } else {
+                showFinalResult();
+            }
+        }
+
+        // --- Timer Logic ---
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = defaultTime;
+            isTimerPaused = false;
+            updateTimerUI();
+            updatePauseIcon();
+
+            timerInterval = setInterval(() => {
+                if (!isTimerPaused && !isRevealed) {
+                    timeLeft--;
+                    updateTimerUI();
+                    if (timeLeft <= 5 && timeLeft > 0) {
+                        playTone(750, 0.08, 'square', 0.06);
+                    }
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        playTone(180, 0.5, 'sawtooth', 0.14);
+                        showToast('⏰ 제한 시간이 종료되었습니다!');
+                    }
+                }
+            }, 1000);
+        }
+
+        function toggleTimerPause() {
+            isTimerPaused = !isTimerPaused;
+            updatePauseIcon();
+        }
+
+        function updatePauseIcon() {
+            const btn = document.getElementById('timer-pause-btn');
+            btn.innerHTML = `<i data-lucide="${isTimerPaused ? 'play' : 'pause'}" class="w-4 h-4"></i>`;
+            lucide.createIcons();
+        }
+
+        function updateTimerUI() {
+            const display = document.getElementById('timer-display');
+            const box = document.getElementById('timer-box');
+            display.textContent = timeLeft;
+
+            if (timeLeft <= 5 && timeLeft > 0) {
+                box.classList.add('timer-danger');
+            } else {
+                box.classList.remove('timer-danger');
+            }
+        }
+
+        // --- Scoreboard Logic ---
+        function renderScoreboard() {
+            const list = document.getElementById('scoreboard-list');
+            list.innerHTML = teams.map((team, idx) => {
+                const color = TEAM_COLORS[idx % TEAM_COLORS.length];
+                return `
+                    <div class="${color.bg} border ${color.border} rounded-2xl p-3.5 transition-all">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="${color.badge} text-white font-black text-xs px-3 py-1 rounded-full">${team.name}</span>
+                            <span class="text-2xl font-black text-white tabular-nums">${team.score}<span class="text-xs font-bold text-slate-300 ml-0.5">점</span></span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="addScore(${idx}, 10)" class="py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-200 font-extrabold text-xs border border-emerald-400/20 transition-all">+10</button>
+                            <button onclick="addScore(${idx}, 20)" class="py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 font-extrabold text-xs border border-amber-400/20 transition-all">+20</button>
+                            <button onclick="addScore(${idx}, -10)" class="py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 font-extrabold text-xs border border-rose-400/20 transition-all">-10</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addScore(idx, delta) {
+            teams[idx].score += delta;
+            renderScoreboard();
+            if (delta > 0) {
+                playTone(660, 0.1, 'sine', 0.1);
+                showToast(`${teams[idx].name} +${delta}점 획득!`);
+            }
+        }
+
+        function resetScores() {
+            teams.forEach(t => t.score = 0);
+            renderScoreboard();
+            showToast('모든 모둠 점수가 초기화되었습니다.');
+        }
+
+        // --- Final Result Screen ---
+        function showFinalResult() {
+            clearInterval(timerInterval);
+            playBellSound();
+
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            // Sort by score descending
+            const sorted = [...teams].sort((a, b) => b.score - a.score);
+            const topScore = sorted[0].score;
+            const winners = sorted.filter(t => t.score === topScore).map(t => t.name);
+
+            document.getElementById('winner-banner').innerHTML = 
+                `<span class="gold-text">${winners.join(', ')}</span> 우승!`;
+
+            const ranksEl = document.getElementById('final-rankings');
+            ranksEl.innerHTML = sorted.map((t, idx) => {
+                const isFirst = t.score === topScore;
+                return `
+                    <div class="flex items-center justify-between p-4 rounded-2xl border ${isFirst ? 'bg-amber-500/20 border-amber-400/60' : 'bg-slate-800/70 border-white/10'}">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-full flex items-center justify-center font-black text-sm ${isFirst ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-200'}">${idx + 1}</span>
+                            <span class="font-extrabold text-lg text-white">${t.name}</span>
+                        </div>
+                        <span class="text-2xl font-black ${isFirst ? 'text-amber-300' : 'text-slate-200'} tabular-nums">${t.score}점</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Confetti celebration
+            confetti({
+                particleCount: 150,
+                spread: 90,
+                origin: { y: 0.6 },
+                colors: ['#facc15', '#fb923c', '#38bdf8', '#4ade80', '#f472b6']
+            });
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+
+        function backToQuizFromResult() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
